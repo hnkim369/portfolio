@@ -26,8 +26,11 @@
   <dialog id="pinModal" class="modal modal-lg" aria-labelledby="pinTitle">
     <button type="button" class="modal-close" id="pinClose" aria-label="닫기">✕</button>
     <div class="pin-detail">
-      <img id="pinImg" alt="">
+      <div class="pin-detail-media" id="pinMedia">
+        <img id="pinImg" alt="">
+      </div>
       <div class="pin-detail-body">
+        <p class="scroll-hint" id="pinHint" hidden>↕ 이미지가 길어요. 왼쪽을 스크롤하면 전체를 볼 수 있어요.</p>
         <h2 id="pinTitle"></h2>
         <p id="pinDesc" class="pin-desc"></p>
         <p id="pinTags" class="pin-tags"></p>
