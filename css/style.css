@@ -115,7 +115,7 @@ body.is-admin .admin-only { display: flex !important; }
    보여주는 길이를 30%~50% 사이에서 다르게 해서 들쭉날쭉한 핀터레스트 느낌을 냄 */
 .pin-media {
   max-height: 40vh; max-height: 40dvh;   /* 구형 브라우저용 기본값 */
-  max-height: calc(30dvh + min(var(--r, 1.333) * 100cqw - 30dvh, 20dvh * (0.1 + 0.9 * var(--j, 0.5))));
+  max-height: calc(30dvh + min(var(--r, 1.333) * 100cqw - 30dvh, 30dvh * (0.1 + 0.9 * var(--j, 0.5))));
 }
 .pin-media img {
   position: absolute; inset: 0;
