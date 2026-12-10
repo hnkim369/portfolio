@@ -231,6 +231,13 @@ body.is-admin .admin-only { display: flex !important; }
   .pin-detail-media { max-height: none; overflow: visible; }   /* 모바일은 팝업 전체가 스크롤 */
   .pin-detail-body { padding: 20px; max-height: none; overflow: visible; }
   .scroll-hint { display: none; }
+
+  /* 닫기 버튼: 스크롤해도 화면 위쪽에 따라다님 (자리는 차지하지 않게 음수 여백) */
+  .modal-close {
+    position: sticky; top: 12px; right: auto;
+    display: block; margin: 12px 12px -52px auto;
+    box-shadow: 0 2px 10px rgba(0,0,0,.35);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
