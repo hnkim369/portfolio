@@ -11,9 +11,9 @@
     <span class="nav-label">홈</span>
   </a>
 
-  <a href="search.html" class="nav-item" data-nav="search" title="검색">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <span class="nav-label">검색</span>
+  <a href="about.html" class="nav-item" data-nav="about" title="하나">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>
+    <span class="nav-label">하나</span>
   </a>
 
   <a href="upload.html" class="nav-item" data-nav="upload" data-requires-admin title="글올리기">
@@ -29,7 +29,21 @@
     <input type="search" name="q" placeholder="검색" aria-label="검색어 입력" autocomplete="off">
   </form>
   <button type="button" class="btn-logout admin-only" id="logoutBtn">로그아웃</button>
+
+  <!-- 검색창을 누르면 열리는 레이어 (추천 태그는 여기서 수정) -->
+  <div class="search-panel" id="searchPanel">
+    <p class="panel-title">추천 태그</p>
+    <div class="chips">
+      <a class="chip chip-lg" href="search.html?q=%23%EC%83%81%EC%84%B8">#상세</a>
+      <a class="chip chip-lg" href="search.html?q=%23%EB%B0%B0%EB%84%88">#배너</a>
+      <a class="chip chip-lg" href="search.html?q=%23%EC%9D%B8%EC%87%84">#인쇄</a>
+      <a class="chip chip-lg" href="search.html?q=%23%ED%8C%A8%ED%82%A4%EC%A7%80">#패키지</a>
+      <a class="chip chip-lg" href="search.html?q=%23%EC%B9%B4%ED%8E%9824">#카페24</a>
+    </div>
+    <p class="panel-hint">태그를 누르거나, 검색어를 입력하고 Enter를 누르세요. 제목·설명·태그에서 찾아요.</p>
+  </div>
 </header>
+<div class="search-dim" id="searchDim"></div>
 
 <!-- 관리자 로그인 모달 -->
 <dialog id="loginModal" class="modal modal-sm" aria-labelledby="loginTitle">
