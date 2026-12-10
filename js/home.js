@@ -6,7 +6,10 @@
   const modal = document.getElementById("pinModal");
   const isSearch = document.body.dataset.page === "search";
   const q = (new URLSearchParams(location.search).get("q") || "").trim();
-  const terms = q.replace(/#/g, " ").toLowerCase().split(/\s+/).filter(Boolean);
+  // '#태그' 는 태그에서만, 그냥 단어는 제목·설명·태그에서 찾음
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean)
+    .map((t) => ({ tag: t.startsWith("#"), v: t.replace(/^#+/, "") }))
+    .filter((t) => t.v);
   const info = document.getElementById("searchInfo");
   let all = [];       // 전체 글
   let posts = [];     // 화면에 보이는 글 (검색 페이지에서는 검색 결과)
@@ -15,7 +18,8 @@
   // 제목 + 설명 + 태그에서 검색어를 모두 포함하는 글 (공백으로 여러 단어 = AND)
   const matches = (p) => {
     const hay = [p.title, p.desc, ...(p.tags || [])].join(" ").toLowerCase();
-    return terms.every((t) => hay.includes(t));
+    const tags = (p.tags || []).map((t) => t.toLowerCase());
+    return terms.every((t) => (t.tag ? tags.some((g) => g.includes(t.v)) : hay.includes(t.v)));
   };
 
   const esc = (s = "") =>
@@ -29,9 +33,12 @@
 
   function cardHTML(p) {
     const ratio = p.w && p.h ? `${p.w} / ${p.h}` : "3 / 4";
+    const r = p.w && p.h ? (p.h / p.w).toFixed(3) : "1.333";
+    const hash = [...String(p.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const j = ((hash % 1000) / 1000).toFixed(3);
     return `
       <article class="pin" data-id="${esc(p.id)}">
-        <button type="button" class="pin-media" style="aspect-ratio:${ratio}" aria-label="${esc(p.title)} 자세히 보기">
+        <button type="button" class="pin-media" style="aspect-ratio:${ratio};--r:${r};--j:${j}" aria-label="${esc(p.title)} 자세히 보기">
           <img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async">
         </button>
         <div class="pin-meta">
@@ -83,7 +90,7 @@
     const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 30);
     info.innerHTML = tags.length
       ? `<h1 class="search-title">태그로 둘러보기</h1><div class="chips">${tags
-          .map(([t, n]) => `<a class="chip" href="search.html?q=${encodeURIComponent(t)}">#${esc(t)} <small>${n}</small></a>`)
+          .map(([t, n]) => `<a class="chip" href="search.html?q=${encodeURIComponent("#" + t)}">#${esc(t)} <small>${n}</small></a>`)
           .join("")}</div>`
       : `<h1 class="search-title">검색어를 입력해 보세요</h1><p class="muted">제목, 설명, 태그로 찾을 수 있어요.</p>`;
   }
@@ -122,7 +129,7 @@
     document.getElementById("pinTitle").textContent = p.title;
     document.getElementById("pinDesc").textContent = p.desc || "";
     document.getElementById("pinTags").innerHTML = p.tags
-      .map((t) => `<a href="search.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`)
+      .map((t) => `<a href="search.html?q=${encodeURIComponent("#" + t)}">#${esc(t)}</a>`)
       .join(" ");
     document.getElementById("pinDate").textContent = fmtDate(p.createdAt);
     modal.showModal();
