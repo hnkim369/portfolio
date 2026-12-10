@@ -82,6 +82,11 @@
     if (!p) return;
     currentId = id;
     const img = document.getElementById("pinImg");
+    const media = document.getElementById("pinMedia");
+    const hint = document.getElementById("pinHint");
+    hint.hidden = true;
+    media.scrollTop = 0;                    // 열 때마다 맨 위부터
+    img.onload = () => { hint.hidden = media.scrollHeight <= media.clientHeight + 4; };
     img.src = p.img; img.alt = p.title;
     document.getElementById("pinTitle").textContent = p.title;
     document.getElementById("pinDesc").textContent = p.desc || "";
