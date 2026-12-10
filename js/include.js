@@ -65,5 +65,17 @@
     if (page === "upload") location.href = "index.html";
   });
 
+  // 검색창 레이어: 누르면 화면을 어둡게 하고 추천 태그를 보여줌
+  const sInput = root.querySelector(".searchbar input");
+  const openSearch = () => document.body.classList.add("search-open");
+  const closeSearch = () => { document.body.classList.remove("search-open"); };
+  sInput.addEventListener("focus", openSearch);
+  sInput.addEventListener("click", openSearch);
+  root.querySelector("#searchDim").addEventListener("click", () => { closeSearch(); sInput.blur(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("search-open")) { closeSearch(); sInput.blur(); }
+  });
+  window.addEventListener("pageshow", closeSearch);   // 뒤로가기로 돌아왔을 때 닫힌 상태 유지
+
   document.dispatchEvent(new CustomEvent("layout-ready"));
 })();
