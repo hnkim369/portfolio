@@ -4,8 +4,19 @@
   const empty = document.getElementById("empty");
   const status = document.getElementById("status");
   const modal = document.getElementById("pinModal");
-  let posts = [];
+  const isSearch = document.body.dataset.page === "search";
+  const q = (new URLSearchParams(location.search).get("q") || "").trim();
+  const terms = q.replace(/#/g, " ").toLowerCase().split(/\s+/).filter(Boolean);
+  const info = document.getElementById("searchInfo");
+  let all = [];       // 전체 글
+  let posts = [];     // 화면에 보이는 글 (검색 페이지에서는 검색 결과)
   let currentId = null;
+
+  // 제목 + 설명 + 태그에서 검색어를 모두 포함하는 글 (공백으로 여러 단어 = AND)
+  const matches = (p) => {
+    const hay = [p.title, p.desc, ...(p.tags || [])].join(" ").toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  };
 
   const esc = (s = "") =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -35,7 +46,8 @@
 
   function render() {
     feed.innerHTML = posts.map(cardHTML).join("");
-    empty.hidden = posts.length > 0;
+    empty.hidden = posts.length > 0 || (isSearch && !terms.length);
+    renderInfo();
     feed.querySelectorAll("img").forEach((img) => {
       const done = () => img.classList.add("loaded");
       img.complete ? done() : (img.onload = img.onerror = done);
@@ -49,13 +61,31 @@
     }
     setStatus("불러오는 중…");
     try {
-      posts = await Store.getAll();
+      all = await Store.getAll();
+      posts = isSearch ? (terms.length ? all.filter(matches) : []) : all;
       setStatus("");
       render();
     } catch (e) {
       console.error(e);
       setStatus("글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요. (무료 프로젝트가 일시 정지되었을 수도 있어요)");
     }
+  }
+
+  function renderInfo() {
+    if (!isSearch || !info) return;
+    if (terms.length) {
+      info.innerHTML = `<h1 class="search-title">“${esc(q)}” 검색 결과 <span class="count">${posts.length}개</span></h1>`;
+      return;
+    }
+    // 검색어가 없으면 태그로 둘러보기
+    const count = {};
+    all.forEach((p) => p.tags.forEach((t) => (count[t] = (count[t] || 0) + 1)));
+    const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 30);
+    info.innerHTML = tags.length
+      ? `<h1 class="search-title">태그로 둘러보기</h1><div class="chips">${tags
+          .map(([t, n]) => `<a class="chip" href="search.html?q=${encodeURIComponent(t)}">#${esc(t)} <small>${n}</small></a>`)
+          .join("")}</div>`
+      : `<h1 class="search-title">검색어를 입력해 보세요</h1><p class="muted">제목, 설명, 태그로 찾을 수 있어요.</p>`;
   }
 
   function editPost(id) {
@@ -68,6 +98,7 @@
     if (!confirm("이 글을 삭제할까요? 삭제하면 되돌릴 수 없어요.")) return;
     try {
       await Store.remove(id);
+      all = all.filter((p) => p.id !== id);
       posts = posts.filter((p) => p.id !== id);
       if (modal.open) modal.close();
       render();
@@ -90,7 +121,9 @@
     img.src = p.img; img.alt = p.title;
     document.getElementById("pinTitle").textContent = p.title;
     document.getElementById("pinDesc").textContent = p.desc || "";
-    document.getElementById("pinTags").textContent = p.tags.map((t) => "#" + t).join(" ");
+    document.getElementById("pinTags").innerHTML = p.tags
+      .map((t) => `<a href="search.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`)
+      .join(" ");
     document.getElementById("pinDate").textContent = fmtDate(p.createdAt);
     modal.showModal();
   }
