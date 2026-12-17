@@ -126,6 +126,7 @@
 
     lbImg.classList.remove("loaded");
     lbImg.onload = lbImg.onerror = () => lbImg.classList.add("loaded");
+    lbImg.style.aspectRatio = p.w && p.h ? `${p.w} / ${p.h}` : "";
     lbImg.src = p.img; lbImg.alt = p.title;
     if (lbImg.complete) lbImg.classList.add("loaded");
 
