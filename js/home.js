@@ -122,9 +122,9 @@
     const img = document.getElementById("pinImg");
     const media = document.getElementById("pinMedia");
     const hint = document.getElementById("pinHint");
+    const updateHint = () => { hint.hidden = media.scrollHeight <= media.clientHeight + 4; };
     hint.hidden = true;
-    media.scrollTop = 0;                    // 열 때마다 맨 위부터
-    img.onload = () => { hint.hidden = media.scrollHeight <= media.clientHeight + 4; };
+    img.onload = updateHint;
     img.src = p.img; img.alt = p.title;
     document.getElementById("pinTitle").textContent = p.title;
     document.getElementById("pinDesc").textContent = p.desc || "";
@@ -133,6 +133,11 @@
       .join(" ");
     document.getElementById("pinDate").textContent = fmtDate(p.createdAt);
     modal.showModal();
+    // 닫혀 있는 동안에는 스크롤 위치를 바꿀 수 없으므로, 열린 뒤에 맨 위로 되돌림
+    const toTop = () => { media.scrollTop = 0; modal.scrollTop = 0; };
+    toTop();
+    requestAnimationFrame(toTop);
+    if (img.complete) updateHint();
   }
 
   feed.addEventListener("click", (e) => {
