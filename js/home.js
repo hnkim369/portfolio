@@ -115,29 +115,49 @@
     }
   }
 
-  function openDetail(id) {
+  // ----- 상세 팝업 (라이트박스) -----
+  const el = (id) => document.getElementById(id);
+  const lbImg = el("pinImg"), lbMedia = el("pinMedia"), lbPrev = el("pinPrev"), lbNext = el("pinNext");
+
+  function showPost(id) {
     const p = posts.find((x) => x.id === id);
     if (!p) return;
     currentId = id;
-    const img = document.getElementById("pinImg");
-    const media = document.getElementById("pinMedia");
-    const hint = document.getElementById("pinHint");
-    const updateHint = () => { hint.hidden = media.scrollHeight <= media.clientHeight + 4; };
-    hint.hidden = true;
-    img.onload = updateHint;
-    img.src = p.img; img.alt = p.title;
-    document.getElementById("pinTitle").textContent = p.title;
-    document.getElementById("pinDesc").textContent = p.desc || "";
-    document.getElementById("pinTags").innerHTML = p.tags
+
+    lbImg.classList.remove("loaded");
+    lbImg.onload = lbImg.onerror = () => lbImg.classList.add("loaded");
+    lbImg.src = p.img; lbImg.alt = p.title;
+    if (lbImg.complete) lbImg.classList.add("loaded");
+
+    el("pinTitle").textContent = p.title;
+    el("pinDesc").textContent = p.desc || "";
+    el("pinTags").innerHTML = p.tags
       .map((t) => `<a href="search.html?q=${encodeURIComponent("#" + t)}">#${esc(t)}</a>`)
       .join(" ");
-    document.getElementById("pinDate").textContent = fmtDate(p.createdAt);
-    modal.showModal();
-    // 닫혀 있는 동안에는 스크롤 위치를 바꿀 수 없으므로, 열린 뒤에 맨 위로 되돌림
-    const toTop = () => { media.scrollTop = 0; modal.scrollTop = 0; };
-    toTop();
-    requestAnimationFrame(toTop);
-    if (img.complete) updateHint();
+    el("pinDate").textContent = fmtDate(p.createdAt);
+
+    // 이전/다음 버튼 (처음·마지막에서는 숨김) + 다음 이미지 미리 불러오기
+    const i = posts.findIndex((x) => x.id === id);
+    lbPrev.hidden = i <= 0;
+    lbNext.hidden = i < 0 || i >= posts.length - 1;
+    if (posts[i + 1]) new Image().src = posts[i + 1].img;
+
+    // 글이 바뀔 때마다 이미지는 맨 위부터
+    lbMedia.scrollTop = 0;
+  }
+
+  function openDetail(id) {
+    showPost(id);
+    if (!modal.open) modal.showModal();
+    // 닫혀 있는 동안에는 스크롤 위치를 바꿀 수 없으므로, 열린 뒤에도 맨 위로 되돌림
+    lbMedia.scrollTop = 0;
+    requestAnimationFrame(() => { lbMedia.scrollTop = 0; });
+  }
+
+  function step(dir) {
+    const i = posts.findIndex((x) => x.id === currentId);
+    const next = posts[i + dir];
+    if (next) showPost(next.id);
   }
 
   feed.addEventListener("click", (e) => {
@@ -151,6 +171,13 @@
   });
 
   document.getElementById("pinClose").addEventListener("click", () => modal.close());
+  lbPrev.addEventListener("click", () => step(-1));
+  lbNext.addEventListener("click", () => step(1));
+  document.addEventListener("keydown", (e) => {            // 키보드 ← → 로 이동 (Esc 는 기본 동작으로 닫힘)
+    if (!modal.open) return;
+    if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+  });
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
   document.getElementById("pinEdit").addEventListener("click", () => editPost(currentId));
   document.getElementById("pinDelete").addEventListener("click", () => deletePost(currentId));
