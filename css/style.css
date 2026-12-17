@@ -13,17 +13,20 @@
   --topbar-h: 72px;
   --gap: 16px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  color-scheme: light dark;
+  color-scheme: light;
 }
+/* 다크: 기기 설정이 다크이고 사용자가 라이트를 고르지 않았을 때 / 사용자가 다크를 골랐을 때 */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111111;
-    --surface: #2b2b2b;
-    --surface-2: #3a3a3a;
-    --text: #f2f2f2;
-    --muted: #a0a0a0;
-    --line: #2a2a2a;
+  :root:not([data-theme="light"]) {
+    --bg: #111111; --surface: #2b2b2b; --surface-2: #3a3a3a;
+    --text: #f2f2f2; --muted: #a0a0a0; --line: #2a2a2a;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #111111; --surface: #2b2b2b; --surface-2: #3a3a3a;
+  --text: #f2f2f2; --muted: #a0a0a0; --line: #2a2a2a;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -115,7 +118,7 @@ body.is-admin .admin-only { display: flex !important; }
    보여주는 길이를 30%~50% 사이에서 다르게 해서 들쭉날쭉한 핀터레스트 느낌을 냄 */
 .pin-media {
   max-height: 40vh; max-height: 40dvh;   /* 구형 브라우저용 기본값 */
-  max-height: calc(30dvh + min(var(--r, 1.333) * 100cqw - 30dvh, 30dvh * (0.1 + 0.9 * var(--j, 0.5))));
+  max-height: calc(30dvh + min(var(--r, 1.333) * 100cqw - 30dvh, 20dvh * (0.1 + 0.9 * var(--j, 0.5))));
 }
 .pin-media img {
   position: absolute; inset: 0;
@@ -335,3 +338,20 @@ body.search-open .search-panel { display: block; animation: fade-in .15s ease-ou
 }
 .about h1 { margin: 0 0 4px; font-size: 28px; }
 .about-body { margin: 24px 0 0; text-align: left; white-space: pre-line; }
+
+/* ===== 테마 토글 버튼 ===== */
+.theme-btn {
+  flex: none; display: grid; place-items: center;
+  width: 48px; height: 48px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--surface); color: var(--text);
+}
+.theme-btn:hover { background: var(--surface-2); }
+.theme-btn .i-sun { display: none; }           /* 라이트일 때: 달(눌러서 다크로) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-btn .i-sun { display: block; }   /* 다크일 때: 해(눌러서 라이트로) */
+  :root:not([data-theme="light"]) .theme-btn .i-moon { display: none; }
+}
+:root[data-theme="dark"] .theme-btn .i-sun { display: block; }
+:root[data-theme="dark"] .theme-btn .i-moon { display: none; }
+@media (max-width: 768px) { .theme-btn { width: 44px; height: 44px; } }
