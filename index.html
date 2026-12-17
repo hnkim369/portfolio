@@ -23,25 +23,34 @@
     </div>
   </main>
 
-  <!-- 게시글 상세 -->
-  <dialog id="pinModal" class="modal modal-lg" aria-labelledby="pinTitle">
-    <button type="button" class="modal-close" id="pinClose" aria-label="닫기">✕</button>
-    <div class="pin-detail">
-      <div class="pin-detail-media" id="pinMedia">
+  <!-- 게시글 상세 (라이트박스): 글 정보는 위에 고정, 이미지만 세로 스크롤 -->
+  <dialog id="pinModal" class="lightbox" aria-labelledby="pinTitle">
+    <button type="button" class="lb-close" id="pinClose" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="lb-nav lb-prev" id="pinPrev" aria-label="이전 글">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="lb-nav lb-next" id="pinNext" aria-label="다음 글">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <article class="lb-panel">
+      <header class="lb-head">
+        <div class="lb-row">
+          <h2 id="pinTitle"></h2>
+          <div class="lb-actions admin-only">
+            <button type="button" class="btn btn-ghost btn-sm" id="pinEdit">수정</button>
+            <button type="button" class="btn btn-danger btn-sm" id="pinDelete">삭제</button>
+          </div>
+        </div>
+        <p class="lb-desc" id="pinDesc"></p>
+        <p class="lb-meta"><span class="pin-tags" id="pinTags"></span><span class="muted" id="pinDate"></span></p>
+      </header>
+      <div class="lb-scroll" id="pinMedia">
         <img id="pinImg" alt="">
       </div>
-      <div class="pin-detail-body">
-        <p class="scroll-hint" id="pinHint" hidden>↕ 이미지가 길어요. 왼쪽을 스크롤하면 전체를 볼 수 있어요.</p>
-        <h2 id="pinTitle"></h2>
-        <p id="pinDesc" class="pin-desc"></p>
-        <p id="pinTags" class="pin-tags"></p>
-        <p id="pinDate" class="muted"></p>
-        <div class="pin-actions admin-only">
-          <button type="button" class="btn btn-ghost" id="pinEdit">수정</button>
-          <button type="button" class="btn btn-danger" id="pinDelete">삭제</button>
-        </div>
-      </div>
-    </div>
+    </article>
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
