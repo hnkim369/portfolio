@@ -123,6 +123,7 @@
     const p = posts.find((x) => x.id === id);
     if (!p) return;
     currentId = id;
+    modal.classList.toggle("lb-wide", !!(p.w && p.h && p.w > p.h));   // 가로형 이미지는 팝업을 넓게
 
     lbImg.classList.remove("loaded");
     lbImg.onload = lbImg.onerror = () => lbImg.classList.add("loaded");
