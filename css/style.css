@@ -363,7 +363,7 @@ body.search-open .search-panel { display: block; animation: fade-in .15s ease-ou
   background: transparent; color: var(--text);
 }
 .lightbox::backdrop { background: rgba(0,0,0,.82); }
-.lightbox[open] { display: flex; justify-content: center; align-items: center; animation: fade-in .15s ease-out; }
+.lightbox[open] { display: flex; justify-content: center; align-items: flex-start; animation: fade-in .15s ease-out; }
 body:has(.lightbox[open]) { overflow: hidden; }
 
 .lb-panel {
@@ -402,7 +402,7 @@ body:has(.lightbox[open]) { overflow: hidden; }
 }
 .lb-close { top: 14px; right: 14px; background: rgba(255,255,255,.92); color: #111; }
 .lb-close:hover { background: #fff; }
-.lb-nav { top: 50%; transform: translateY(-50%); width: 48px; height: 48px; background: rgba(40,40,40,.65); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.lb-nav { top: min(50%, 360px); transform: translateY(-50%); width: 48px; height: 48px; background: rgba(40,40,40,.65); color: #fff; border: 1px solid rgba(255,255,255,.35); }
 .lb-nav:hover { background: rgba(0,0,0,.85); }
 .lb-nav[hidden] { display: none; }
 .lb-prev { left: 20px; }
