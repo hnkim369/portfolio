@@ -65,6 +65,17 @@
     if (page === "upload") location.href = "index.html";
   });
 
+  // 라이트/다크 토글
+  const themeBtn = root.querySelector("#themeBtn");
+  const syncTheme = () => {
+    const label = Theme.current() === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
+  };
+  themeBtn.addEventListener("click", () => Theme.toggle());
+  document.addEventListener("theme-changed", syncTheme);
+  syncTheme();
+
   // 검색창 레이어: 누르면 화면을 어둡게 하고 추천 태그를 보여줌
   const sInput = root.querySelector(".searchbar input");
   const openSearch = () => document.body.classList.add("search-open");
