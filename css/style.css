@@ -368,9 +368,9 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 .lb-panel {
   display: flex; flex-direction: column;
-  width: min(700px, calc(100vw - 176px));
+  width: min(820px, calc(100vw - 176px));
   height: calc(100dvh - 24px); margin: 12px 0;
-  background: var(--bg); overflow: hidden;
+  background: var(--bg); border-radius: 16px; overflow: hidden;
   box-shadow: 0 10px 50px rgba(0,0,0,.5);
 }
 /* 위쪽 고정 영역: 제목·설명·태그·버튼 */
@@ -390,7 +390,7 @@ body:has(.lightbox[open]) { overflow: hidden; }
 /* 아래 이미지 영역만 세로 스크롤 */
 .lb-scroll {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); scrollbar-width: thin;
+  background: var(--surface);
 }
 .lb-scroll img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity .2s; }
 .lb-scroll img.loaded { opacity: 1; }
@@ -416,4 +416,18 @@ body:has(.lightbox[open]) { overflow: hidden; }
   .lb-nav { width: 40px; height: 40px; }
   .lb-prev { left: 8px; }
   .lb-next { right: 8px; }
+}
+
+/* ===== 팝업 스크롤바: 화살표·트랙 없이 막대(thumb)만 보이게 ===== */
+.lb-scroll::-webkit-scrollbar, .lb-head::-webkit-scrollbar { width: 10px; }
+.lb-scroll::-webkit-scrollbar-track, .lb-head::-webkit-scrollbar-track { background: transparent; }
+.lb-scroll::-webkit-scrollbar-button, .lb-head::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.lb-scroll::-webkit-scrollbar-thumb, .lb-head::-webkit-scrollbar-thumb {
+  background: rgba(140,140,140,.55); border: 2px solid transparent; border-radius: 10px; background-clip: padding-box;
+}
+.lb-scroll::-webkit-scrollbar-thumb:hover, .lb-head::-webkit-scrollbar-thumb:hover {
+  background: rgba(140,140,140,.9); background-clip: padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {      /* Firefox */
+  .lb-scroll, .lb-head { scrollbar-width: thin; scrollbar-color: rgba(140,140,140,.6) transparent; }
 }
