@@ -17,25 +17,68 @@
   if (!CONFIG.READY) { showError("js/config.js 에 Supabase 정보를 먼저 입력해 주세요."); form.querySelectorAll("input,textarea,button").forEach((e) => (e.disabled = true)); return; }
   if (!Auth.isAdmin()) { location.replace("index.html"); return; }
 
-  // ----- 이미지 압축 (캔버스 → WebP, 미지원 브라우저는 JPEG) -----
+  // ----- 이미지 처리 -----
+  const MAX_BYTES = 5 * 1024 * 1024;                       // 버킷 용량 제한과 동일
+  const KEEP_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
+
+  async function realSize(blob) {                          // 인코딩된 결과물의 실제 크기
+    const b = await createImageBitmap(blob);
+    const size = { w: b.width, h: b.height };
+    b.close?.();
+    return size;
+  }
+
+  // 캔버스 맨 아래 줄이 완전히 비어 있는지 (캔버스 한계로 아래쪽이 안 그려졌는지 확인용)
+  function bottomRowEmpty(ctx, w, h) {
+    try {
+      const d = ctx.getImageData(0, h - 1, w, 1).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) return false;
+      return true;
+    } catch { return false; }
+  }
+
   async function compress(f) {
     let bmp;
     try { bmp = await createImageBitmap(f, { imageOrientation: "from-image" }); }
     catch { throw new Error("이미지를 읽을 수 없어요. 다른 파일을 선택해 주세요."); }
 
-    const scale = Math.min(1, MAX_WIDTH / bmp.width);
-    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
-    bmp.close?.();
+    // 1) 가로가 충분히 작고 용량도 괜찮으면 원본 그대로 올림
+    //    (아주 긴 상세 이미지가 변환 중에 잘리거나 늘어나는 것을 방지)
+    if (bmp.width <= MAX_WIDTH && f.size <= MAX_BYTES && KEEP_TYPES[f.type]) {
+      const out = { blob: f, ext: KEEP_TYPES[f.type], w: bmp.width, h: bmp.height };
+      bmp.close?.();
+      return out;
+    }
 
-    const toBlob = (type, q) => new Promise((res) => canvas.toBlob(res, type, q));
-    let blob = await toBlob("image/webp", 0.82);
-    let ext = "webp";
-    if (!blob || blob.type !== "image/webp") { blob = await toBlob("image/jpeg", 0.85); ext = "jpg"; }
-    if (!blob) throw new Error("이미지를 변환하지 못했어요.");
-    return { blob, ext, w, h };
+    // 2) 그 외: 가로 1200px 이하로 줄여 WebP(안 되면 JPEG)로 변환.
+    //    브라우저 한계로 결과가 잘리면 크기를 줄여서 다시 시도하고, 실제 크기를 저장함
+    let scale = Math.min(1, MAX_WIDTH / bmp.width);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const w = Math.max(1, Math.round(bmp.width * scale));
+      const h = Math.max(1, Math.round(bmp.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bmp, 0, 0, w, h);
+
+      if (h > 8000 && bottomRowEmpty(ctx, w, h)) { scale *= 0.6; continue; }
+
+      let blob = await toBlob(canvas, "image/webp", 0.82);
+      let ext = "webp";
+      if (!blob || blob.type !== "image/webp") { blob = await toBlob(canvas, "image/jpeg", 0.85); ext = "jpg"; }
+      canvas.width = canvas.height = 0;                    // 메모리 해제
+      if (!blob) throw new Error("이미지를 변환하지 못했어요.");
+
+      const real = await realSize(blob).catch(() => null);
+      if (!real || (real.w === w && real.h === h)) {
+        bmp.close?.();
+        return { blob, ext, w: real ? real.w : w, h: real ? real.h : h };
+      }
+      scale *= Math.min(real.w / w, real.h / h) * 0.97;    // 잘렸다면 그만큼 줄여서 재시도
+    }
+    bmp.close?.();
+    throw new Error("이미지가 너무 길어서 변환하지 못했어요. 이미지를 나눠서 올려 주세요.");
   }
 
   async function handleFile(f) {
