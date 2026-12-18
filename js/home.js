@@ -126,10 +126,12 @@
     modal.classList.toggle("lb-wide", !!(p.w && p.h && p.w > p.h));   // 가로형 이미지는 팝업을 넓게
 
     lbImg.classList.remove("loaded");
-    lbImg.onload = lbImg.onerror = () => lbImg.classList.add("loaded");
+    // 로딩 전에는 저장된 비율로 자리를 잡고, 로딩이 끝나면 이미지 본래 비율로 표시 (늘어남 방지)
+    const settle = () => { lbImg.classList.add("loaded"); lbImg.style.aspectRatio = ""; };
+    lbImg.onload = lbImg.onerror = settle;
     lbImg.style.aspectRatio = p.w && p.h ? `${p.w} / ${p.h}` : "";
     lbImg.src = p.img; lbImg.alt = p.title;
-    if (lbImg.complete) lbImg.classList.add("loaded");
+    if (lbImg.complete) settle();
 
     el("pinTitle").textContent = p.title;
     el("pinDesc").textContent = p.desc || "";
